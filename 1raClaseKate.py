@@ -74,6 +74,58 @@ while i<5 :
     lista.append(num)
     i +=1
 print(lista)
+##SEGUIR
 
+#%% matrices
+import numpy as np
+M1 = np.array([[0,1,2,3],[4,5,6,7]])
+e1 = 2
+# def pisar_elemento(M,e):
+##HACER
+    
+#%% pandas
+#1
+import pandas as pd
+import numpy as np
+d = {'nombre':['Antonio', 'Brenda', 'Camila', 'David', 'Esteban', 'Felicitas'], 'apellido': ['Restrepo', 'Saenz', 'Torres', 'Urondo', 'Valdes', 'Wainstein'], 'lu': ['78/23', '449/22', '111/24', '1/21', '201/06', '47/20'], 'nota1': [9, 7, 7, 4, 3, np.nan], 'nota2': [10, 6, 7, 8, 5, np.nan], 'aprueba': [True, True, True, False, False, np.nan]}
+df = pd.DataFrame(data = d) # creamos un df a partir de un diccionario
+df.set_index('lu', inplace = True) # seteamos una columna como index
+print(df[['nombre','apellido']])
+print(df.loc['449/22'])
+print(df.iloc[2:4])        
+print(df.loc['201/06','nombre'])
+libretas = d['lu']
+notas_1er_ex = d['nota1']
+M = np.array([libretas,notas_1er_ex])
+df2 = pd.DataFrame(data = M)
+print(df2) #ok pero fea
+#2
+values = {"aprueba": False}
+df.fillna(value=values)
+df.replace({'nombre': {'David': 'Daniel'}}) 
 
-        
+df['promedio'] = (df['nota1'] + df['nota2'])/2
+print(df)
+df.drop(['aprueba'], axis = 1)
+#TERMINAR
+#3
+df[df['nota1']>=6]["nombre"]
+
+df[ (df['nota1']>=6) & (df['nota2']>=6)]
+len(df[ (df['nota1']>=6) & (df['nota2']>=6)])
+df[ (df['nota1']>=6) & (df['nota2']>=7)]
+df[ (df['nota1']==7)]
+df[ (df['nota2']<=7) & df['aprueba']]
+df[(df['nota2'] <=6) | (df['nota1'] <=6)]
+df[(df['nota2'].notna()) & df['nota1'].notna()]
+df['nota1'].value_counts(dropna = False)
+df.loc[df['nota1'] > 4, 'nota1'] = 0
+print(df)
+
+#%% arboles de la ciudad
+import pandas as pd
+archivo = 'arbolado-en-espacios-verdes.csv'
+df = pd.read_csv(fname, index_col = 2)
+#HACER
+
+    
