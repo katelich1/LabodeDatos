@@ -53,4 +53,4 @@ def superanSalarioActividad04(matriz,umbral):
     # de filas y columnas de la matriz. No solo en el orden de la info. de cada empleado, es decir, el orden entero de la matriz. 
     # Mi 1ra implementación iteraba en las filas, pero si me cambian la forma de representar la matriz pasaría a iterar en las columnas. 
     #3) No entendí la pregunta (?)
-        
+        #separar la manera en la que uno guarda los datos frente a como accede a ellos.
