@@ -95,6 +95,18 @@ def especie_promedio_mas_inclinada(lista_arboles):
             especie_mas = especie
     return especie_mas, promedio
 r= leer_parque('arbolado-en-espacios-verdes.csv','ANDES, LOS')
-es, m = especimen_mas_inclinado(r)
+es, m = especie_promedio_mas_inclinada(r)
 print(f' La especie que en promedio tiene más inclinación del Parque Los Andes es el {es}, con una inclinación de {m} grados')
-    
+#%%
+data_arboles_veredas=pd.read_csv('arbolado-publico-lineal-2017-2018.csv', usecols= ['nombre_cientifico', 'ancho_acera', 'diametro_altura_pecho','altura_arbol'])
+especies_seleccionadas=['Tilia x moltkei','Jacaranda mimosifolia','Tipuana tupu']
+data_arboles_parques = pd.read_csv('arbolado-en-espacios-verdes.csv')
+df_tipas_parques = data_arboles_parques.loc[data_arboles_parques['nombre_cie']=='Tipuana Tipu',['diametro','altura_tot']].copy()
+df_tipas_veredas = data_arboles_veredas.loc[data_arboles_veredas['nombre_cientifico']=='Tipuana tipu', ['diametro_altura_pecho','altura_arbol']].copy()
+df_tipas_veredas.columns = ['diametro','altura_tot']
+df_tipas_parques['ambiente']='parque'
+df_tipas_veredas['ambiente']='vereda'
+df_tipas_completo = pd.concat([df_tipas_parques,df_tipas_veredas])
+# a simple vista asumo que en un parque logran crecer mas que en la vereda, pero para un analisis real 
+# tendria que hacer un promedio de las alturas y los diamentros
+df_tipas_completo.to_excel('tipas_completo.xlsx', index=False)
