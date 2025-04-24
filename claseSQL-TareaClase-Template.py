@@ -43,7 +43,6 @@ examen     = pd.read_csv(carpeta+"examen.csv")
 examen03 = pd.read_csv(carpeta+"examen03.csv")
 
 
-
 #%%===========================================================================
 # Ejemplo inicial
 #=============================================================================
@@ -518,6 +517,8 @@ dataframeResultado = dd.sql(consultaSQL).df()
 # a.- Usando sólo SELECT contar cuántos exámenes fueron rendidos (en total)
     
 consultaSQL = """
+                SELECT COUNT(*) AS cantidadExamenes
+                FROM examen
 
               """
 
@@ -528,6 +529,9 @@ dataframeResultado = dd.sql(consultaSQL).df()
 # b1.- Usando sólo SELECT contar cuántos exámenes fueron rendidos en cada Instancia
     
 consultaSQL = """
+                SELECT Instancia, COUNT(*) AS Asistieron
+                FROM examen
+                GROUP BY Instancia;
 
               """
 
@@ -538,7 +542,11 @@ dataframeResultado = dd.sql(consultaSQL).df()
 # b2.- Usando sólo SELECT contar cuántos exámenes fueron rendidos en cada Instancia (ordenado por instancia)
     
 consultaSQL = """
-
+                SELECT Instancia, COUNT(*) AS Asistieron
+                FROM examen
+                GROUP BY Instancia
+                ORDER BY Instancia ASC;
+        
               """
 
 dataframeResultado = dd.sql(consultaSQL).df()
@@ -548,6 +556,11 @@ dataframeResultado = dd.sql(consultaSQL).df()
 # b3.- Ídem ejercicio anterior, pero mostrar sólo las instancias a las que asistieron menos de 4 Estudiantes
     
 consultaSQL = """
+                SELECT Instancia, COUNT(*) AS cantidadExamenes
+                FROM examen
+                GROUP BY Instancia
+                HAVING cantidadExamenes <4
+                ORDER BY Instancia ASC;
 
               """
 
@@ -557,7 +570,10 @@ dataframeResultado = dd.sql(consultaSQL).df()
 # c.- Mostrar el promedio de edad de los estudiantes en cada instancia de examen
     
 consultaSQL = """
-
+                SELECT Instancia, AVG(Edad) AS Promedio
+                FROM examen
+                GROUP BY Instancia
+                ORDER BY Instancia
               """
 
 dataframeResultado = dd.sql(consultaSQL).df()
@@ -569,18 +585,25 @@ dataframeResultado = dd.sql(consultaSQL).df()
 # a1.- Mostrar cuál fue el promedio de notas en cada instancia de examen, sólo para instancias de parcial.
     
 consultaSQL = """
-
+                SELECT Instancia, AVG(Nota) AS Promedio
+                FROM examen
+                WHERE Instancia='Parcial-01' OR Instancia='Parcial-02'
+                GROUP BY Instancia
+                ORDER BY Instancia
               """
-
+# aca se puede usar tambien HAVING, pero iria abajo de group
 dataframeResultado = dd.sql(consultaSQL).df()
 
 #%%-----------
 # a2.- Mostrar cuál fue el promedio de notas en cada instancia de examen, sólo para instancias de parcial. Esta vez usando LIKE.
     
 consultaSQL = """
-
+                SELECT Instancia, AVG(Nota) AS Promedio
+                FROM examen
+                WHERE Instancia LIKE 'Parcial%'
+                GROUP BY Instancia
+                ORDER BY Instancia
               """
-
 dataframeResultado = dd.sql(consultaSQL).df()
 
 
@@ -590,9 +613,12 @@ dataframeResultado = dd.sql(consultaSQL).df()
 # a1.- Listar a cada alumno que rindió el Parcial-01 y decir si aprobó o no (se aprueba con nota >=4).
     
 consultaSQL = """
-
+                SELECT Nombre, Nota, CASE WHEN Nota>=4 THEN 'APROBÓ' ELSE 'NO APROBÓ' END AS Estado
+                FROM examen
+                WHERE Instancia='Parcial-01'
+                ORDER BY Nombre
               """
-
+#CREAR NUEVA COLUMNA, con contenido != a una cte.
 dataframeResultado = dd.sql(consultaSQL).df()
 
 
@@ -600,6 +626,10 @@ dataframeResultado = dd.sql(consultaSQL).df()
 # a2.- Modificar la consulta anterior para que informe cuántos estudiantes aprobaron/reprobaron en cada instancia.
     
 consultaSQL = """
+                SELECT Instancia, CASE WHEN Nota>=4 THEN 'APROBÓ' ELSE 'NO APROBÓ' END AS Estado, COUNT(*) AS Cantidad
+                FROM examen
+                GROUP BY Instancia, Estado
+                ORDER BY Instancia, Estado
 
               """
 
@@ -612,6 +642,13 @@ dataframeResultado = dd.sql(consultaSQL).df()
 #a.- Listar los alumnos que en cada instancia obtuvieron una nota mayor al promedio de dicha instancia
 
 consultaSQL = """
+                SELECT e1.Nombre, e1.Instancia, e1.Nota
+                FROM examen AS e1
+                WHERE e1.Nota>(
+                    SELECT AVG(e2.Nota)
+                    FROM examen AS e2
+                    WHERE e2.Instancia = e1.Instancia)
+                ORDER BY Instancia ASC, Nota DESC;
 
               """
 
@@ -623,9 +660,16 @@ dataframeResultado = dd.sql(consultaSQL).df()
 # b.- Listar los alumnos que en cada instancia obtuvieron la mayor nota de dicha instancia
 
 consultaSQL = """
+                SELECT e1.Nombre, e1.Instancia, e1.Nota
+                FROM examen AS e1
+                WHERE e1.Nota>= ALL (
+                    SELECT e2.Nota
+                    FROM examen AS e2
+                    WHERE e2.Instancia = e1.Instancia)
+                ORDER BY Instancia ASC, Nota DESC;
 
               """
-
+#con MAX funca tambien, con >=
 dataframeResultado = dd.sql(consultaSQL).df()
 
 
@@ -633,9 +677,14 @@ dataframeResultado = dd.sql(consultaSQL).df()
 # c.- Listar el nombre, instancia y nota sólo de los estudiantes que no rindieron ningún Recuperatorio
 
 consultaSQL = """
-
+                SELECT e1.Nombre, e1.Instancia, e1.Nota
+                FROM examen AS e1
+                WHERE NOT EXISTS(
+                    SELECT *
+                    FROM examen AS e2
+                    WHERE e1.Nombre=e2.Nombre AND e2.Instancia LIKE 'Recu%')
+                ORDER BY e1.Instancia, e1.NOTA DESC;
               """
-
 dataframeResultado = dd.sql(consultaSQL).df()
 
 
@@ -647,9 +696,12 @@ dataframeResultado = dd.sql(consultaSQL).df()
 umbralNota = 7
 
 consultaSQL = """
+                SELECT Nombre, Instancia, Nota
+                FROM examen
+                WHERE Nota >"""+str(umbralNota);
 
-              """
-
+             
+# $ no funciona en duckdb
 dataframeResultado = dd.sql(consultaSQL).df()
 
 
@@ -659,8 +711,12 @@ dataframeResultado = dd.sql(consultaSQL).df()
 # a.- Listar todas las tuplas de Examen03 cuyas Notas son menores a 9
 
 consultaSQL = """
+                SELECT *
+                FROM examen03
+                WHERE Nota<9;
 
               """
+#no incluye los NULL
 
 dataframeResultado = dd.sql(consultaSQL).df()
 
@@ -668,9 +724,13 @@ dataframeResultado = dd.sql(consultaSQL).df()
 # b.- Listar todas las tuplas de Examen03 cuyas Notas son mayores o iguales a 9
 
 consultaSQL = """
+                SELECT *
+                FROM examen03
+                WHERE Nota>=9;
 
               """
 
+#no incluye los NULL
 
 dataframeResultado = dd.sql(consultaSQL).df()
 
@@ -679,9 +739,17 @@ dataframeResultado = dd.sql(consultaSQL).df()
 # c.- Listar el UNION de todas las tuplas de Examen03 cuyas Notas son menores a 9 y las que son mayores o iguales a 9
 
 consultaSQL = """
-
+                SELECT *
+                FROM examen03
+                WHERE Nota<9
+                UNION
+                SELECT *
+                FROM examen03
+                WHERE Nota>=9;
+                
               """
-
+#no incluye los NULL, a pesar de tener todo el rango, no tengo la tabla original, ignoro los NULL
+# IMPORANTE!
 
 dataframeResultado = dd.sql(consultaSQL).df()
 
@@ -690,10 +758,11 @@ dataframeResultado = dd.sql(consultaSQL).df()
 # d1.- Obtener el promedio de notas
 
 consultaSQL = """
-
+                SELECT AVG(Nota) AS NotaPromedio
+                FROM examen03;
               """
 
-
+#ignora el NULL de nuevo, asi que divide por 2 en vez de por 3.
 dataframeResultado = dd.sql(consultaSQL).df()
 
 
@@ -701,10 +770,11 @@ dataframeResultado = dd.sql(consultaSQL).df()
 # d2.- Obtener el promedio de notas (tomando a NULL==0)
 
 consultaSQL = """
-
+                SELECT AVG(CASE WHEN (Nota is NULL) THEN 0 ELSE Nota END) AS NotaPromedio
+                FROM examen03;
               """
 
-
+# "if" nota es null, usa 0, sino nota. Promedio real.
 dataframeResultado = dd.sql(consultaSQL).df()
 
 #%%===========================================================================
@@ -713,7 +783,9 @@ dataframeResultado = dd.sql(consultaSQL).df()
 # a.- Consigna: Transformar todos los caracteres de las descripciones de los roles a mayúscula
 
 consultaSQL = """
-
+                SELECT empleado, UPPER(rol) AS rol
+                FROM empleadoRol
+                
               """
 
 dataframeResultado = dd.sql(consultaSQL).df()
@@ -722,7 +794,8 @@ dataframeResultado = dd.sql(consultaSQL).df()
 # b.- Consigna: Transformar todos los caracteres de las descripciones de los roles a minúscula
 
 consultaSQL = """
-
+                SELECT empleado, LOWER(rol) AS rol
+                FROM empleadoRol
               """
 
 dataframeResultado = dd.sql(consultaSQL).df()
@@ -736,6 +809,8 @@ dataframeResultado = dd.sql(consultaSQL).df()
 # a.- Consigna: En la descripción de los roles de los empleados reemplazar las ñ por ni
 
 consultaSQL = """
+                SELECT empleado, REPLACE(rol, 'ñ', 'ni') AS rol
+                FROM empleadoRol
 
               """
 
@@ -748,19 +823,61 @@ dataframeResultado = dd.sql(consultaSQL).df()
 # a.- Mostrar para cada estudiante las siguientes columnas con sus datos: Nombre, Sexo, Edad, Nota-Parcial-01, Nota-Parcial-02, Recuperatorio-01 y , Recuperatorio-02
 
 # ... Paso 1: Obtenemos los datos de los estudiantes
+#selecciono las columnas básicas
 consultaSQL = """
-
+                SELECT DISTINCT Nombre, Sexo, Edad
+                FROM examen 
               """
+desafio_01 = dd.sql(consultaSQL).df()
 
-
-desafio_01 = consultaSQL
-
+#agrego la nota del parcial 1
+consultaSQL = """ 
+                SELECT DISTINCT desafio_01.*, examen.Nota AS Parcial_01
+                FROM desafio_01 
+                LEFT OUTER JOIN examen
+                ON desafio_01.Nombre = examen.Nombre
+                WHERE examen.Instancia='Parcial-01';
+              """
+desafio_01 = dd.sql(consultaSQL).df()
+#agrego la nota del parcial 2
+consultaSQL= """
+                SELECT DISTINCT desafio_01.*, examen.Nota AS Parcial_02
+                FROM desafio_01
+                LEFT OUTER JOIN examen
+                ON desafio_01.Nombre = examen.Nombre 
+                AND examen.Instancia='Parcial-02';
+              """
+desafio_01= dd.sql(consultaSQL).df()
+consultaSQL= """
+                SELECT DISTINCT desafio_01.*, examen.Nota AS Recuperatorio_01
+                FROM desafio_01
+                LEFT OUTER JOIN examen
+                ON desafio_01.Nombre = examen.Nombre
+                AND examen.Instancia='Recuperatorio-01'
+                ORDER BY desafio_01.Nombre;
+              """
+desafio_01= dd.sql(consultaSQL).df()
+consultaSQL= """
+                SELECT DISTINCT desafio_01.*, examen.Nota AS Recuperatorio_02
+                FROM desafio_01
+                LEFT OUTER JOIN examen
+                ON desafio_01.Nombre = examen.Nombre
+                AND examen.Instancia='Recuperatorio-02'
+                ORDER BY desafio_01.Nombre;
+                """
+desafio_01 = dd.sql(consultaSQL).df()
 
 
 #%% -----------
 # b.- Agregar al ejercicio anterior la columna Estado, que informa si el alumno aprobó la cursada (APROBÓ/NO APROBÓ). Se aprueba con 4.
 
 consultaSQL = """
+SELECT *,
+    CASE WHEN (Parcial_01>=4 OR Recuperatorio_01>=4) AND (Parcial_02>= 4 OR Recuperatorio_02>=4)
+    THEN 'APROBÓ'
+    ELSE 'NO APROBÓ'
+    END AS Estado
+FROM desafio_01;
                  
               """
 
@@ -772,7 +889,25 @@ desafio_02 = dd.sql(consultaSQL).df()
 # c.- Generar la tabla Examen a partir de la tabla obtenida en el desafío anterior.
 
 consultaSQL = """
-
+SELECT Nombre, Sexo, Edad, 'Parcial_01' AS Instancia, Parcial_01 AS Nota
+FROM desafio_02
+UNION 
+SELECT Nombre, Sexo, Edad, 'Parcial_02' AS Instancia, Parcial_02 AS Nota
+FROM desafio_02
+UNION 
+SELECT Nombre, Sexo, Edad, 'Recuperatorio_01' AS Instancia, Recuperatorio_01 AS Nota
+FROM desafio_02
+UNION 
+SELECT Nombre, Sexo, Edad, 'Recuperatorio_02' AS Instancia, Recuperatorio_02 AS Nota
+FROM desafio_02
               """
 
+desafio_03 = dd.sql(consultaSQL).df()
+
+consultaSQL = """
+SELECT *
+FROM desafio_03
+WHERE Nota IS NOT NULL
+ORDER BY Instancia, Nombre
+              """
 desafio_03 = dd.sql(consultaSQL).df()
