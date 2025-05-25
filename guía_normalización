@@ -1,0 +1,30 @@
+Preguntas de repaso. 
+a. Comente las anomalías de inserción, borrado y modificación. ¿Por qué están consideradas como malas? Ilustre sus comentarios con ejemplos.
+
+- inserción: insertar una nueva instancia para la cual se desconoce la totalidad de valores para cada atributo, se debe completar con NULLs. También requiere que los datos a insertar sean consistentes con el resto de los registros.
+- borrado: pérdida de información sobre atributos que no se repiten en ninguna otra instancia
+- modificación: requiere modificar TODAS las tuplas del atributo a cambiar, sino se generan inconsistencias
+
+b. ¿Por qué deben evitarse en la medida de lo posible los valores NULL en una relación? Comente el problema de las tuplas espúreas y cómo pueden prevenirse. 
+
+Los NULLS generan un desperdicio de espacio de almacenamiento, no pueden ser interpretados por funciones de agregación, genera distintos resultadors en los JOINS, tiene diversas interpretaciones.
+Las tuplas espúreas se producen al aplicar NATURAL JOIN sobre dos tablas que se relacionan a partir de un atributo que no es clave de ninguno de ellos.
+Este problema se previene con esquemas diseñados de manera que puedan ser relacionados por atributos que se puedan relacionar por condiciones de igualdad entre ellos. Evitar relaciones con atributos de matching que no sean combinación de claves primarias/foráneas.
+
+c. ¿Qué es una dependencia funcional? ¿Cuáles son las posibles fuentes de información que definen las dependencias funcionales que se cumplen entre los atributos de un esquema de relación? 
+
+Es una herramienta formal para el análisis de esquemas que permite detectar y describir problemas descriptos previamente. Relaciona atributos de una tabla (relación).
+Un atributo B depende funcionalmente de un atributo A (se escribe A → B) si, para cada valor de A, hay como máximo un valor asociado de B.
+Posibles fuentes: Requisitos del mundo real (conocimiento del dominio), DER, Observación de los datos (ejemplos de tuplas), llaves primarias.
+
+d. ¿Por qué no podemos inferir automáticamente una dependencia funcional de un estado de relación particular?
+
+Es necesario conocer el significado y relación que existe entre los atributos que la componen.
+
+e. ¿Qué dependencias no deseables se evitan cuando una relación está en 2FN? 
+
+Las dependencias parciales. En 2FN todas las dependencias son completas.
+
+f. ¿Qué dependencias no deseables se evitan cuando una relación está en 3FN? 
+
+Las dependencias transitivas.
