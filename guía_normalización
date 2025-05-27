@@ -28,3 +28,40 @@ Las dependencias parciales. En 2FN todas las dependencias son completas.
 f. ¿Qué dependencias no deseables se evitan cuando una relación está en 3FN? 
 
 Las dependencias transitivas.
+------------------------------------------- EJERCICIOS ---------------------------------------------------------
+a) Se generan tuplas espúreas porque al hacer Natural Join, SQL une las tablas a partir de la columna que tiene mismo nombre en ambas tablas, es decir, Ubicación-Proyecto.
+Sin embargo, este atributo no es PK de las tablas, es parcialmente parte de la PK de EMP_LOCS , y nulamente parte de la PK de EMP_PROJ1.
+b) La estructura resultante es:
+PEDIDO_JOIN_LÍNEA_PEDIDO
+(NúmeroPedido, FechaPedido, NúmeroCliente, CosteTotal, CódigoObjeto, CantidadSolicitada, PrecioTotal, PorcentajeDto)
+clave primaria es:
+(NúmeroPedido, CódigoObjeto)
+DFs:
+NúmeroPedido → FechaPedido, NúmeroCliente, CosteTotal
+(NúmeroPedido, CódigoObjeto) → CantidadSolicitada, PrecioTotal, PorcentajeDto
+Se puede ver que hay dependencias parciales a partir de la 1ra PK numeropedido, que es parte de la 2da PK compuesta, por lo tanto NO esta en 2FN, y tampoco en 3FN.
+(si hay un numero de pedido q figura en una sola de las tablas, al hacer natural join va a desaparecer)
+c) Si consideramos que los valores que toman los atributos son atómicos, entonces sí está en 1FN.
+  De la PK hay una dependencia parcial en la cual a partir de NúmeroVendedor se determina el PorcentajeComisión, sin necesitar de NúmeroCoche. Por lo tanto NO está en 2FN.
+Por esta razón, tampoco está en 3FN.Además, hay transitividad: de la PK determino FechaVenta, y de FechaVenta determino Descuento.
+Para normalizarla completamente habría que separar la entidad de la siguiente manera:
+VENTA_COCHE(NúmeroCoche, NúmeroVendedor, FechaVenta). PK = {NúmeroCoche, NúmeroVendedor}
+DESC(FechaVenta,Descuento). PK = {FechaVenta}
+COMI(NúmeroVendedor,PorcentajeComisión). PK = {NúmeroVendedor}
+d) Nuevamente, si asumo el dominio de los atributos como atómicos, respeta 1FN.
+ No me informan la PK, pero por la información dada propongo la PK={TítuloLibro,Autor}, ya que a partir de ella se pueden determinar el resto de los atributos.
+Sin embargo, hay dependencias parciales, de Autor determino AfiliaciónAutor, por ejemplo, prescindiendo de TítuloLibro.
+No está en 2FN, y luego tampoco en 3FN. Además hay transitividades, de TítuloLibro determino TipoLibro, y de este determino ListaPrecio.
+Para normalizarlo, descompongo en dependencias completas y no transitivas:
+LIBRO(TítuloLibro - PK , Editorial, TipoLibro)
+LIBROAUTOR(TítuloLibro,Autor- AMBOS COMPONEN LA PK)
+PRECIO(TipoLibro -pk, ListaPrecio)
+INFOAUTOR(Autor -pk, AfiliaciónAutor)
+e) DF1: {NúmeroSerie, Fabricante} -> Modelo, Versión, Capacidad, Distribuidor
+DF2: {Modelo} -> Fabricante
+DF3: {Versión} -> Modelo
+DF4: {Fabricante,Modelo} -> Capacidad
+DF4: {Fabricante,Modelo} -> Capacidad
+f) La relación podría estar en 3FN ya que no hay dependencias de transitividad, pero no está en 2FN:
+No está en 2FN porque de la PK {IdCoche,Extra} preciso parcialmente de IdCoche para determinar FechaVenta.
+
